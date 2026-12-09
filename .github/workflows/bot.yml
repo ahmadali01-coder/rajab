@@ -1,0 +1,38 @@
+name: rajab-bot
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: rajab-bot
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore state
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: rajab-state-${{ github.run_id }}
+          restore-keys: rajab-state-
+      - name: Run bot
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          WEBAPP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          DB_PATH: state/rajab.db
+          TZ_NAME: Asia/Aqtau
+        run: |
+          mkdir -p state
+          python3 bot/bot.py --once
+      - name: Save state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: rajab-state-${{ github.run_id }}
