@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Раджаб 1448</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg: var(--tg-theme-bg-color, #0f1720);
+    --bg2: var(--tg-theme-secondary-bg-color, #17212b);
+    --text: var(--tg-theme-text-color, #e9eef3);
+    --hint: var(--tg-theme-hint-color, #8a99a8);
+    --accent: var(--tg-theme-button-color, #2ea36b);
+    --accent-text: var(--tg-theme-button-text-color, #ffffff);
+    --link: var(--tg-theme-link-color, #4fb3ff);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:72px}
+  header{padding:18px 16px 8px}
+  h1{font-size:21px;margin:0 0 2px}
+  .sub{color:var(--hint);font-size:13px}
+  .card{background:var(--bg2);border-radius:14px;padding:14px;margin:10px 12px}
+  .card h2{font-size:16px;margin:0 0 8px}
+  .big{font-size:28px;font-weight:700}
+  .bar{height:8px;background:rgba(127,127,127,.25);border-radius:6px;overflow:hidden;margin-top:8px}
+  .bar>i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+  label.chk{display:flex;gap:12px;align-items:center;padding:11px 2px;border-bottom:1px solid rgba(127,127,127,.15);cursor:pointer}
+  label.chk:last-child{border-bottom:0}
+  label.chk input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+  label.chk.done span{color:var(--hint);text-decoration:line-through}
+  .row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(127,127,127,.15)}
+  .row:last-child{border-bottom:0}
+  .row b{display:block}
+  .row .d{color:var(--hint);font-size:13px;white-space:nowrap}
+  .row.past{opacity:.45}
+  .row.next{border-left:3px solid var(--accent);padding-left:8px}
+  .pill{display:inline-block;background:var(--accent);color:var(--accent-text);border-radius:20px;padding:2px 10px;font-size:12px;margin-left:6px}
+  .dua{margin-bottom:14px}
+  .dua i{display:block;margin:4px 0}
+  .dua .tr{color:var(--hint);font-size:13px}
+  ul,ol{padding-left:20px;margin:6px 0}
+  li{margin:4px 0}
+  nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bg2);border-top:1px solid rgba(127,127,127,.2);padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;background:none;border:0;color:var(--hint);padding:10px 2px 12px;font-size:12px}
+  nav button.on{color:var(--accent);font-weight:600}
+  nav button span{display:block;font-size:19px;margin-bottom:2px}
+  .tab{display:none}.tab.on{display:block}
+  .warn{font-size:13px;color:var(--hint)}
+  .streak{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+  .streak i{width:14px;height:14px;border-radius:3px;background:rgba(127,127,127,.25)}
+  .streak i.l1{background:color-mix(in srgb,var(--accent) 45%,transparent)}
+  .streak i.l2{background:var(--accent)}
+  /* тасбих */
+  .zl{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid rgba(127,127,127,.15);cursor:pointer}
+  .zl:last-child{border-bottom:0}
+  .zl .t{flex:1}
+  .zl .t b{display:block;font-weight:600}
+  .zl .c{min-width:44px;text-align:right;font-weight:700;color:var(--accent)}
+  .ar{font-size:20px;direction:rtl;text-align:right;line-height:1.8;margin:6px 0}
+  #zView{display:none}
+  #zView.on{display:block}
+  #zList.off{display:none}
+  .tap{display:flex;flex-direction:column;align-items:center;justify-content:center;width:230px;height:230px;margin:14px auto;border-radius:50%;
+       background:var(--accent);color:var(--accent-text);border:0;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+       box-shadow:0 6px 24px rgba(0,0,0,.25);transition:transform .06s}
+  .tap:active{transform:scale(.96)}
+  .tap .n{font-size:64px;font-weight:700;line-height:1}
+  .tap .s{font-size:13px;opacity:.85;margin-top:6px}
+  .zbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .zbtns button,.btn{background:var(--bg);color:var(--text);border:1px solid rgba(127,127,127,.3);border-radius:10px;padding:9px 14px;font-size:14px}
+  .zstat{display:flex;justify-content:space-around;text-align:center;margin-top:10px}
+  .zstat b{display:block;font-size:20px}
+  .inp{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(127,127,127,.3);background:var(--bg);color:var(--text);font-size:15px;margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="hTitle">Раджаб 1448</h1>
+  <div class="sub" id="hSub"></div>
+</header>
+
+<!-- СЕГОДНЯ -->
+<section class="tab on" id="t-today">
+  <div class="card">
+    <div class="sub" id="dayLabel"></div>
+    <div class="big" id="countdown"></div>
+    <div class="sub">до Рамазана (8 февраля 2027, по ДУМК)</div>
+  </div>
+  <div class="card" id="todayEvent" style="display:none"></div>
+  <div class="card">
+    <h2>Фокус недели</h2>
+    <div id="weekFocus"></div>
+  </div>
+  <div class="card">
+    <h2>Чек-лист на сегодня <span class="pill" id="score">0/10</span></h2>
+    <div class="bar"><i id="barFill"></i></div>
+    <div id="checklist"></div>
+  </div>
+  <div class="card">
+    <h2>Последние 30 дней</h2>
+    <div class="streak" id="streak"></div>
+    <div class="warn" style="margin-top:6px">Светлее — частично, ярче — 8+ пунктов.</div>
+  </div>
+</section>
+
+<!-- КАЛЕНДАРЬ -->
+<section class="tab" id="t-cal">
+  <div class="card"><h2>Даты до Рамазана</h2><div id="calendar"></div>
+  <p class="warn">Лунные даты могут сдвинуться на день. Сверяй с muftyat.kz. Ночи Рагаиб и Мирадж рассчитаны от 1 Раджаба = 10 декабря.</p></div>
+  <div class="card"><h2>Дни желательного поста</h2><div id="fasts"></div></div>
+</section>
+
+<!-- ГАЙД -->
+<section class="tab" id="t-guide">
+  <div class="card"><h2>Старт месяца</h2><ol>
+    <li><b>Намерение.</b> Запиши 3 цели до Рамазана, не больше.</li>
+    <li><b>Дуа о Раджабе</b> после намазов (вкладка «Дуа»).</li>
+    <li><b>Тауба.</b> 2 ракаата намаза покаяния, реши, что бросаешь.</li>
+    <li><b>Посчитай долги</b> по постам и намазам. Долг по посту закрыть до 8 февраля.</li>
+    <li><b>Верни долги людям,</b> помирись с теми, с кем в ссоре.</li>
+    <li><b>Расписание:</b> дни поста и будильник на сухур.</li>
+  </ol></div>
+  <div class="card"><h2>Ежедневный минимум</h2><ul>
+    <li>5 намазов вовремя, особенно фаджр</li>
+    <li>Коран: 1 страница с переводом (максимум — 1 джуз)</li>
+    <li>Истигфар 100 раз, салават 10 раз</li>
+    <li>Зикр после намаза: 33 + 33 + 33</li>
+    <li>Утренние и вечерние азкары</li>
+    <li>Садака — любая сумма</li>
+    <li>10 минут знаний: сира или фикх</li>
+  </ul></div>
+  <div class="card"><h2>Посты</h2><ul>
+    <li>Сначала долги Рамазана (када): это обязанность.</li>
+    <li>Понедельник и четверг — сунна.</li>
+    <li>Белые дни 22–24 декабря (13–15 Раджаба).</li>
+    <li>Весь месяц подряд не постись, чтобы Раджаб не стал как Рамазан.</li>
+    <li>Ифтар: финики и вода → намаз → еда.</li>
+  </ul></div>
+  <div class="card"><h2>Особые ночи</h2>
+    <p><b>Рагаиб, 10→11 декабря.</b> Магриб и иша в мечети, сура «Аль-Кахф», салават, тахаджуд 2–8 ракаатов, дуа. Днём 11-го — гусль и джума.</p>
+    <p><b>Мирадж, 4→5 января.</b> История Исра и Мирадж (17:1), проверь свой намаз, тахаджуд, Коран, истигфар, садака.</p>
+    <p class="warn">Особого намаза с фиксированным числом ракаатов для этих ночей в достоверной Сунне нет. Делай обычные добрые дела.</p>
+  </div>
+  <div class="card"><h2>Чего избегать</h2><ul>
+    <li>Пропуск и сдвиг намаза</li>
+    <li>Гиба, ложь, грубость, ссоры</li>
+    <li>Нечестность в деньгах: преувеличения в рекламе, сорванные сроки, риба</li>
+    <li>Пустая лента соцсетей по часу и больше</li>
+    <li>Разрыв родственных связей</li>
+    <li>«Намаз Рагаиб» из 12 ракаатов и рассылки «кто первым поздравит…» — выдумки</li>
+  </ul></div>
+  <div class="card"><h2>Работа</h2><ul>
+    <li>Тяжёлые задачи — утром после фаджра.</li>
+    <li>Время намаза — пауза, клиенты подождут 10 минут.</li>
+    <li>До 15 янв — согласовать рамазанские кампании клиентов.</li>
+    <li>До 25 янв — контент-план Рамазана и Ораза айта (9 марта).</li>
+    <li>До 1 фев — обновить ИИ-менеджеров под Рамазан.</li>
+  </ul></div>
+</section>
+
+<!-- ДУА -->
+<section class="tab" id="t-dua">
+  <div class="card" id="duas"></div>
+  <p class="warn" style="margin:0 16px">Транслитерация приблизительная. Произношение сверь с имамом или по аудио.</p>
+</section>
+
+<!-- ТАСБИХ -->
+<section class="tab" id="t-zikr">
+  <div id="zList">
+    <div class="card">
+      <h2>Зикры и салаваты</h2>
+      <div class="sub">Нажми на зикр, чтобы открыть счётчик. Ограничений нет: цель — только ориентир, счёт идёт дальше.</div>
+    </div>
+    <div class="card" id="zItems"></div>
+    <div class="card">
+      <h2>Свой зикр или дуа</h2>
+      <input class="inp" id="zNew" placeholder="Например: Хасбияллах">
+      <input class="inp" id="zNewR" placeholder="Перевод или заметка (необязательно)">
+      <button class="btn" id="zAdd" style="margin-top:6px">Добавить</button>
+    </div>
+    <div class="card">
+      <div class="zstat"><div><b id="zAllToday">0</b><span class="sub">сегодня всего</span></div><div><b id="zAllTotal">0</b><span class="sub">за всё время</span></div></div>
+    </div>
+  </div>
+
+  <div id="zView">
+    <div class="card">
+      <button class="btn" id="zBack">← Все зикры</button>
+      <h2 id="zName" style="margin-top:12px"></h2>
+      <div class="ar" id="zAr"></div>
+      <i id="zTr"></i>
+      <div class="sub" id="zRu" style="margin-top:6px"></div>
+      <div class="sub" id="zWhy" style="margin-top:6px"></div>
+    </div>
+    <button class="tap" id="zTap"><span class="n" id="zCount">0</span><span class="s" id="zGoal"></span></button>
+    <div class="zbtns">
+      <button id="zMinus">−1</button>
+      <button id="zReset">Сбросить сегодня</button>
+      <button id="zDel" style="display:none">Удалить зикр</button>
+    </div>
+    <div class="card">
+      <div class="zstat"><div><b id="zRounds">0</b><span class="sub">кругов сегодня</span></div><div><b id="zTotal">0</b><span class="sub">за всё время</span></div></div>
+    </div>
+  </div>
+</section>
+
+<nav>
+  <button class="on" data-t="today"><span>☀️</span>Сегодня</button>
+  <button data-t="zikr"><span>📿</span>Тасбих</button>
+  <button data-t="cal"><span>📅</span>Календарь</button>
+  <button data-t="guide"><span>📖</span>Гайд</button>
+  <button data-t="dua"><span>🤲</span>Дуа</button>
+</nav>
+
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+// ---------- ДАННЫЕ ----------
+const RAJAB_1 = "2026-12-10", SHABAN_1 = "2027-01-09", RAMADAN_1 = "2027-02-08";
+
+const EVENTS = [
+  {d:"2026-12-09", t:"Начало Раджаба (вечер)", w:"Дуа о Раджабе, намерение, план"},
+  {d:"2026-12-10", t:"1 Раджаба · ночь Рагаиб (10→11)", w:"Намаз, Коран, «Аль-Кахф», салават, дуа"},
+  {d:"2026-12-11", t:"Первая джума Раджаба", w:"Гусль, джума-намаз"},
+  {d:"2026-12-22", t:"Белые дни 22–24 дек", w:"Пост 3 дня"},
+  {d:"2027-01-04", t:"Ночь Мирадж (4→5 янв)", w:"Тахаджуд, дуа, проверь свой намаз"},
+  {d:"2027-01-09", t:"1 Шаабана", w:"Усилить пост и Коран"},
+  {d:"2027-01-20", t:"Белые дни Шаабана 21–23 янв", w:"Пост 3 дня"},
+  {d:"2027-01-22", t:"Ночь Бараат (22→23 янв)", w:"Покаяние, дуа"},
+  {d:"2027-02-07", t:"Канун Рамазана", w:"Ночью первый сухур"},
+  {d:"2027-02-08", t:"1 Рамазана", w:"Начало поста"},
+];
+
+const WEEKS = [
+  {from:"2026-12-09", to:"2026-12-16", f:"Намаз вовремя, особенно фаджр", g:"35 из 35 намазов вовремя"},
+  {from:"2026-12-17", to:"2026-12-23", f:"Коран каждый день", g:"Коран 7 дней подряд"},
+  {from:"2026-12-24", to:"2026-12-30", f:"Истигфар и зикр", g:"100 истигфаров в день"},
+  {from:"2026-12-31", to:"2027-01-08", f:"Садака и родственные связи", g:"Позвонил родным, дал садака"},
+  {from:"2027-01-09", to:"2027-01-22", f:"Пост 2 дня в неделю, тахаджуд 2 ракаата", g:"Долги по посту закрыты"},
+  {from:"2027-01-23", to:"2027-01-29", f:"Правила поста и таравих", g:"Знаешь, что нарушает пост"},
+  {from:"2027-01-30", to:"2027-02-07", f:"Режим сна под сухур, меньше кофе", g:"План Рамазана написан"},
+];
+
+const CHECKS = [
+  "Фаджр вовремя","Все 5 намазов вовремя","Зикр после намазов (33+33+33)",
+  "Коран: минимум 1 страница","Истигфар 100 раз","Салават 10 раз",
+  "Утренние и вечерние азкары","Садака","Ни слова гибы и лжи","Сон до полуночи"
+];
+
+const DUAS = [
+  {n:"Дуа о Раджабе", a:"Аллахумма барик лана фи Раджаба ва Шаабан, ва баллигна Рамадан",
+   r:"О Аллах, благослови нас в Раджабе и Шаабане и дай нам дожить до Рамадана."},
+  {n:"Сайид аль-истигфар (утром и вечером)", a:"Аллахумма анта Раббии, ля иляха илля анта, халяктани ва ана абдука, ва ана аля ахдика ва ва'дика мастата'ту, а'узу бика мин шарри ма сана'ту, абу'у ляка би ни'матика аляййа, ва абу'у би занби, фагфир ли, фа иннаху ля йагфируз-зунуба илля анта",
+   r:"Лучшая формула покаяния (аль-Бухари)."},
+  {n:"Краткий истигфар", a:"Астагфируллаха ва атубу иляйх", r:"Прошу прощения у Аллаха и каюсь перед Ним."},
+  {n:"Дуа о прощении", a:"Аллахумма иннака афуввун тухиббуль-афва фа'фу анни",
+   r:"О Аллах, Ты Прощающий, любишь прощать, так прости меня."},
+  {n:"Салават", a:"Аллахумма салли аля Мухаммадин ва аля али Мухаммад", r:"О Аллах, благослови Мухаммада и семью Мухаммада."},
+];
+
+// ---------- ДАТЫ (время Казахстана, UTC+5) ----------
+function todayISO(){
+  const d = new Date(Date.now() + 5*3600*1000);
+  return d.toISOString().slice(0,10);
+}
+const MS = 86400000;
+const toD = s => new Date(s+"T00:00:00Z");
+const diff = (a,b) => Math.round((toD(b)-toD(a))/MS);
+const MONTHS = ["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+const WD = ["вс","пн","вт","ср","чт","пт","сб"];
+const fmt = s => { const d=toD(s); return d.getUTCDate()+" "+MONTHS[d.getUTCMonth()]+", "+WD[d.getUTCDay()]; };
+function addDays(s,n){ return new Date(toD(s).getTime()+n*MS).toISOString().slice(0,10); }
+
+function hijri(s){
+  if (diff(RAJAB_1,s) < 0) return "29 Джумада ас-сани 1448";
+  if (diff(SHABAN_1,s) < 0) return (diff(RAJAB_1,s)+1)+" Раджаба 1448";
+  if (diff(RAMADAN_1,s) < 0) return (diff(SHABAN_1,s)+1)+" Шаабана 1448";
+  return (diff(RAMADAN_1,s)+1)+" Рамазана 1448";
+}
+
+// ---------- ХРАНИЛИЩЕ (Telegram CloudStorage или localStorage) ----------
+const cloud = tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9") ? tg.CloudStorage : null;
+const mem = {};
+function sGet(keys){
+  return new Promise(res=>{
+    if (cloud) cloud.getItems(keys,(e,v)=>res(e?{}:v||{}));
+    else { const o={}; keys.forEach(k=>{ try{o[k]=localStorage.getItem(k)||mem[k]||""}catch(_){o[k]=mem[k]||""} }); res(o); }
+  });
+}
+function sSet(k,v){
+  if (cloud) cloud.setItem(k,v);
+  else { mem[k]=v; try{localStorage.setItem(k,v)}catch(_){} }
+}
+
+// ---------- РЕНДЕР ----------
+const T = todayISO();
+document.getElementById("hSub").textContent = fmt(T)+" · "+hijri(T);
+document.getElementById("dayLabel").textContent = "Сегодня " + hijri(T);
+const left = diff(T,RAMADAN_1);
+document.getElementById("countdown").textContent = left>0 ? left+" дн." : "Рамазан мубарак!";
+
+const ev = EVENTS.find(e=>e.d===T);
+if (ev){ const c=document.getElementById("todayEvent"); c.style.display="block"; c.innerHTML="<h2>Сегодня: "+ev.t+"</h2>"+ev.w; }
+const wk = WEEKS.find(w=>diff(w.from,T)>=0 && diff(T,w.to)>=0);
+document.getElementById("weekFocus").innerHTML = wk ? "<b>"+wk.f+"</b><div class='sub'>Цель: "+wk.g+"</div>" : "Держи ежедневный минимум.";
+
+// календарь
+const nextIdx = EVENTS.findIndex(e=>diff(T,e.d)>=0);
+document.getElementById("calendar").innerHTML = EVENTS.map((e,i)=>
+  `<div class="row ${diff(T,e.d)<0?'past':''} ${i===nextIdx?'next':''}"><div><b>${e.t}</b><span class="sub">${e.w}</span></div><div class="d">${fmt(e.d)}</div></div>`).join("");
+
+// дни поста: пн/чт + белые дни, от сегодня до Рамазана
+const fastDays=[]; for(let s=RAJAB_1; diff(s,RAMADAN_1)>0; s=addDays(s,1)){
+  const wd=toD(s).getUTCDay(); const white=["2026-12-22","2026-12-23","2026-12-24","2027-01-21","2027-01-22","2027-01-23"].includes(s);
+  if (diff(T,s)>=0 && (wd===1||wd===4||white)) fastDays.push(`<div class="row"><div>${white?'Белый день':(wd===1?'Понедельник':'Четверг')}</div><div class="d">${fmt(s)}</div></div>`);
+}
+document.getElementById("fasts").innerHTML = fastDays.slice(0,12).join("") || "<div class='sub'>Рамазан уже начался.</div>";
+
+// дуа
+document.getElementById("duas").innerHTML = DUAS.map(d=>`<div class="dua"><b>${d.n}</b><i>${d.a}</i><div class="tr">${d.r}</div></div>`).join("");
+
+// чек-лист
+const key = d => "c_"+d;
+let state = [];
+function drawChecks(){
+  const box=document.getElementById("checklist");
+  box.innerHTML = CHECKS.map((c,i)=>`<label class="chk ${state[i]?'done':''}"><input type="checkbox" data-i="${i}" ${state[i]?'checked':''}><span>${c}</span></label>`).join("");
+  const n=state.filter(Boolean).length;
+  document.getElementById("score").textContent=n+"/"+CHECKS.length;
+  document.getElementById("barFill").style.width=(n*100/CHECKS.length)+"%";
+}
+document.getElementById("checklist").addEventListener("change",e=>{
+  const i=+e.target.dataset.i; state[i]=e.target.checked?1:0;
+  sSet(key(T), state.join(""));
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+  drawChecks(); drawStreak();
+});
+const days30=[...Array(30)].map((_,i)=>addDays(T,i-29));
+let hist={};
+function drawStreak(){
+  hist[key(T)]=state.join("");
+  document.getElementById("streak").innerHTML = days30.map(d=>{
+    const n=(hist[key(d)]||"").split("").filter(x=>x==="1").length;
+    return `<i class="${n>=8?'l2':(n>0?'l1':'')}" title="${d}: ${n}"></i>`;
+  }).join("");
+}
+sGet(days30.map(key)).then(v=>{
+  hist=v; state=(v[key(T)]||"").split("").map(Number);
+  drawChecks(); drawStreak();
+});
+
+// ---------- ТАСБИХ ----------
+const ZIKRS = [
+  {id:"ist", n:"Истигфар", ar:"أَسْتَغْفِرُ اللّٰهَ", tr:"Астагфируллах", ru:"Прошу прощения у Аллаха", g:100,
+   why:"Пророк ﷺ просил прощения у Аллаха больше 70 раз в день (аль-Бухари)."},
+  {id:"ist2", n:"Истигфар с покаянием", ar:"أَسْتَغْفِرُ اللّٰهَ وَأَتُوبُ إِلَيْهِ", tr:"Астагфируллаха ва атубу иляйх", ru:"Прошу прощения у Аллаха и каюсь перед Ним", g:100,
+   why:"Пророк ﷺ каялся 100 раз в день (Муслим)."},
+  {id:"sal", n:"Салават (краткий)", ar:"اللّٰهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ", tr:"Аллахумма салли аля Мухаммадин ва аля али Мухаммад", ru:"О Аллах, благослови Мухаммада и семью Мухаммада", g:100,
+   why:"За один салават Аллах благословляет человека десять раз (Муслим). Особенно много — в ночь и день пятницы."},
+  {id:"salib", n:"Салават Ибрахими (полный)", ar:"اللّٰهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ، اللّٰهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
+   tr:"Аллахумма салли аля Мухаммадин ва аля али Мухаммад, кама салляйта аля Ибрахима ва аля али Ибрахим, иннака Хамидун Маджид. Аллахумма барик аля Мухаммадин ва аля али Мухаммад, кама баракта аля Ибрахима ва аля али Ибрахим, иннака Хамидун Маджид",
+   ru:"Салават, который читают в намазе — самый полный", g:10, why:"Этому салавату Пророк ﷺ учил сподвижников (аль-Бухари)."},
+  {id:"subh", n:"Субханаллах", ar:"سُبْحَانَ اللّٰهِ", tr:"Субханаллах", ru:"Пречист Аллах", g:33, why:"После каждого намаза: 33 раза (Муслим)."},
+  {id:"hamd", n:"Альхамдулиллях", ar:"الْحَمْدُ لِلّٰهِ", tr:"Альхамдулиллях", ru:"Хвала Аллаху", g:33, why:"После каждого намаза: 33 раза (Муслим)."},
+  {id:"akb", n:"Аллаху акбар", ar:"اللّٰهُ أَكْبَرُ", tr:"Аллаху акбар", ru:"Аллах велик", g:33, why:"После каждого намаза: 33 раза (Муслим)."},
+  {id:"tahl", n:"Ля иляха илляллах", ar:"لَا إِلٰهَ إِلَّا اللّٰهُ", tr:"Ля иляха илляллах", ru:"Нет божества, кроме Аллаха", g:100, why:"Лучший зикр (ат-Тирмизи)."},
+  {id:"tahl100", n:"Ля иляха илляллаху вахдаху…", ar:"لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+   tr:"Ля иляха илляллаху вахдаху ля шарика лях, ляхуль-мульку ва ляхуль-хамду ва хува аля кулли шай'ин кадир",
+   ru:"Нет божества, кроме одного Аллаха, у Него нет сотоварища; Ему власть и хвала, и Он над всем властен", g:100,
+   why:"Кто скажет это 100 раз в день, тому записывается 100 благих дел и стирается 100 грехов (аль-Бухари, Муслим)."},
+  {id:"swb", n:"Субханаллахи ва бихамдихи", ar:"سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ", tr:"Субханаллахи ва бихамдихи", ru:"Пречист Аллах, и хвала Ему", g:100,
+   why:"Кто скажет это 100 раз в день, тому прощаются грехи, даже если их как пены морской (аль-Бухари, Муслим)."},
+  {id:"swba", n:"Две лёгкие фразы", ar:"سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ، سُبْحَانَ اللّٰهِ الْعَظِيمِ", tr:"Субханаллахи ва бихамдихи, субханаллахиль-азым", ru:"Пречист Аллах, и хвала Ему; пречист Аллах Великий", g:100,
+   why:"Легки для языка, тяжелы на Весах, любимы Милостивым (аль-Бухари)."},
+  {id:"hawl", n:"Ля хауля ва ля куввата…", ar:"لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ", tr:"Ля хауля ва ля куввата илля биллях", ru:"Нет силы и мощи, кроме как у Аллаха", g:100,
+   why:"Одно из сокровищ Рая (аль-Бухари, Муслим)."},
+  {id:"yunus", n:"Дуа пророка Юнуса", ar:"لَا إِلٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ", tr:"Ля иляха илля анта, субханака инни кунту миназ-залимин", ru:"Нет божества, кроме Тебя, Ты пречист, воистину я был из несправедливых", g:100,
+   why:"Мусульманин, который просит этими словами, получит ответ (ат-Тирмизи). Коран 21:87."},
+  {id:"afw", n:"Дуа о прощении", ar:"اللّٰهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي", tr:"Аллахумма иннака афуввун тухиббуль-афва фа'фу анни", ru:"О Аллах, Ты Прощающий, любишь прощать, так прости меня", g:33,
+   why:"Дуа, которому Пророк ﷺ научил Аишу (ат-Тирмизи). Хорошо в ночи Рагаиб и Мирадж."},
+  {id:"hasb", n:"Хасбуналлах", ar:"حَسْبُنَا اللّٰهُ وَنِعْمَ الْوَكِيلُ", tr:"Хасбуналлаху ва ни'маль вакиль", ru:"Нам достаточно Аллаха, и Он лучший Покровитель", g:33,
+   why:"Коран 3:173. Читают при трудностях и тревоге."},
+  {id:"rajab", n:"Дуа о Раджабе", ar:"اللّٰهُمَّ بَارِكْ لَنَا فِي رَجَبٍ وَشَعْبَانَ وَبَلِّغْنَا رَمَضَانَ", tr:"Аллахумма барик лана фи Раджаба ва Шаабан, ва баллигна Рамадан", ru:"О Аллах, благослови нас в Раджабе и Шаабане и дай нам дожить до Рамадана", g:3,
+   why:"Хадис с этим дуа слабый, но читать его как обычное дуа можно."},
+];
+let custom = [];
+const allZ = () => ZIKRS.concat(custom);
+const zc = {};      // кэш счётчиков: ключ → число
+let cur = null;
+// счёт за день хранится в одном ключе на зикр ("дата|число"), чтобы не упереться в лимит 1024 ключей
+const zkD = id => "zd_"+id, zkT = id => "zt_"+id;
+
+// запись с задержкой, чтобы не упереться в лимиты CloudStorage при быстрых нажатиях
+const pend = {}; let flushTimer = null;
+function zSave(k){ pend[k]=1; clearTimeout(flushTimer); flushTimer=setTimeout(()=>{ Object.keys(pend).forEach(x=>{ sSet(x, x.startsWith("zd_") ? T+"|"+(zc[x]||0) : String(zc[x]||0)); delete pend[x]; }); },700); }
+
+function drawZList(){
+  let today=0,total=0;
+  document.getElementById("zItems").innerHTML = allZ().map(z=>{
+    const d=zc[zkD(z.id)]||0; today+=d; total+=zc[zkT(z.id)]||0;
+    return `<div class="zl" data-id="${z.id}"><div class="t"><b>${esc(z.n)}</b><span class="sub">${esc(z.tr||"")}</span></div><div class="c">${d}</div></div>`;
+  }).join("");
+  document.getElementById("zAllToday").textContent=today;
+  document.getElementById("zAllTotal").textContent=total;
+}
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function drawZ(){
+  const z=cur, d=zc[zkD(z.id)]||0;
+  document.getElementById("zCount").textContent=d;
+  const g=z.g||33, r=Math.floor(d/g), into=d%g;
+  document.getElementById("zGoal").textContent = d>=g ? `цель ${g} ✓ · дальше без ограничений` : `цель ${g}`;
+  document.getElementById("zRounds").textContent=r;
+  document.getElementById("zTotal").textContent=zc[zkT(z.id)]||0;
+}
+function openZ(id){
+  cur=allZ().find(z=>z.id===id); if(!cur) return;
+  document.getElementById("zName").textContent=cur.n;
+  document.getElementById("zAr").textContent=cur.ar||"";
+  document.getElementById("zTr").textContent=cur.tr||"";
+  document.getElementById("zRu").textContent=cur.ru||"";
+  document.getElementById("zWhy").textContent=cur.why||"";
+  document.getElementById("zDel").style.display = cur.custom ? "" : "none";
+  document.getElementById("zList").classList.add("off");
+  document.getElementById("zView").classList.add("on");
+  drawZ(); window.scrollTo(0,0);
+}
+function closeZ(){ document.getElementById("zView").classList.remove("on"); document.getElementById("zList").classList.remove("off"); cur=null; drawZList(); }
+function bump(n){
+  if(!cur) return;
+  const kd=zkD(cur.id), kt=zkT(cur.id);
+  const nd=Math.max(0,(zc[kd]||0)+n); const real=nd-(zc[kd]||0);
+  zc[kd]=nd; zc[kt]=Math.max(0,(zc[kt]||0)+real);
+  zSave(kd); zSave(kt);
+  const h=tg&&tg.HapticFeedback;
+  if (h){ if(n>0 && nd>0 && nd%(cur.g||33)===0) h.notificationOccurred("success"); else h.impactOccurred("light"); }
+  drawZ();
+}
+document.getElementById("zItems").addEventListener("click",e=>{ const el=e.target.closest(".zl"); if(el) openZ(el.dataset.id); });
+document.getElementById("zBack").onclick=closeZ;
+document.getElementById("zTap").addEventListener("click",()=>bump(1));
+document.getElementById("zMinus").onclick=()=>bump(-1);
+document.getElementById("zReset").onclick=()=>{
+  const go=()=>{ bump(-(zc[zkD(cur.id)]||0)); };
+  if (tg && tg.showConfirm && tg.isVersionAtLeast("6.2")) tg.showConfirm("Сбросить счёт за сегодня? Общий итог тоже уменьшится.",ok=>ok&&go()); else if (confirm("Сбросить счёт за сегодня?")) go();
+};
+document.getElementById("zDel").onclick=()=>{
+  const go=()=>{ custom=custom.filter(z=>z.id!==cur.id); sSet("zc",JSON.stringify(custom)); closeZ(); };
+  if (tg && tg.showConfirm && tg.isVersionAtLeast("6.2")) tg.showConfirm("Удалить этот зикр?",ok=>ok&&go()); else if (confirm("Удалить этот зикр?")) go();
+};
+document.getElementById("zAdd").onclick=()=>{
+  const n=document.getElementById("zNew").value.trim(); if(!n) return;
+  const r=document.getElementById("zNewR").value.trim();
+  custom.push({id:"c"+Date.now().toString(36), n:n.slice(0,60), tr:n.slice(0,200), ru:r.slice(0,200), g:100, custom:true, why:"Свой зикр"});
+  sSet("zc",JSON.stringify(custom));
+  document.getElementById("zNew").value=""; document.getElementById("zNewR").value="";
+  loadZ();
+};
+function loadZ(){
+  sGet(["zc"]).then(v=>{
+    try{ custom=JSON.parse(v.zc||"[]"); }catch(_){ custom=[]; }
+    const keys=[]; allZ().forEach(z=>keys.push(zkD(z.id),zkT(z.id)));
+    // CloudStorage читает пачками, делим ключи
+    const chunks=[]; for(let i=0;i<keys.length;i+=20) chunks.push(keys.slice(i,i+20));
+    Promise.all(chunks.map(sGet)).then(parts=>{
+      parts.forEach(p=>Object.keys(p).forEach(k=>{ if(k in pend) return; const v=p[k]||"";
+        if (k.startsWith("zd_")) { const [d,n]=v.split("|"); zc[k]= d===T ? (parseInt(n,10)||0) : 0; }
+        else zc[k]=parseInt(v||"0",10)||0; }));
+      drawZList();
+    });
+  });
+}
+loadZ();
+
+// вкладки
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.id==="t-"+b.dataset.t));
+  window.scrollTo(0,0);
+});
+</script>
+</body>
+</html>
