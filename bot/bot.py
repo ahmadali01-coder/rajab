@@ -229,14 +229,15 @@ def handle(msg):
 
 
 def setup():
-    api("setMyCommands", commands=[
+    r1 = api("setMyCommands", commands=[
         {"command": "start", "description": "Включить напоминания"},
         {"command": "today", "description": "Какой сегодня день"},
         {"command": "morning", "description": "Время утреннего напоминания"},
         {"command": "evening", "description": "Время вечернего напоминания"},
         {"command": "stop", "description": "Выключить напоминания"},
     ])
-    api("setChatMenuButton", menu_button={"type": "web_app", "text": "Раджаб", "web_app": {"url": WEBAPP_URL}})
+    r2 = api("setChatMenuButton", menu_button={"type": "web_app", "text": "Раджаб", "web_app": {"url": WEBAPP_URL}})
+    return bool(r1.get("ok") and r2.get("ok"))
 
 
 def main():
@@ -269,8 +270,7 @@ def kv_set(k, v):
 
 def run_once():
     """Один проход для запуска по расписанию (GitHub Actions): команды + напоминания, затем выход."""
-    if kv_get("setup") != WEBAPP_URL:
-        setup()
+    if kv_get("setup") != WEBAPP_URL and setup():
         kv_set("setup", WEBAPP_URL)
     offset = int(kv_get("offset", "0"))
     r = api("getUpdates", offset=offset, timeout=0, allowed_updates=["message"])
